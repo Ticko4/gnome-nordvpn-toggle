@@ -291,7 +291,9 @@ class NordVpnToggle extends QuickMenuToggle {
         this._buildMenu();
 
         this.connect('clicked', () => this._onClicked());
-        this.connect('destroy', () => this._onDestroy());
+        // destroy() is the normal path (disable()); this covers being
+        // destroyed some other way.
+        this.connect('destroy', () => this._cleanUp());
 
         Gio.NetworkMonitor.get_default().connectObject('network-changed',
             () => this._scheduleRefresh(NETWORK_CHANGE_DELAY_MS), this);
@@ -366,12 +368,12 @@ class NordVpnToggle extends QuickMenuToggle {
         this._guiItem = this.menu.addAction(_('Open NordVPN'), () => this._openGui());
         this._guiItem.visible = !!Shell.AppSystem.get_default().lookup_app(GUI_DESKTOP_ID);
 
-        this.menu.connect('open-state-changed', (menu, open) => {
+        this.menu.connectObject('open-state-changed', (menu, open) => {
             if (open) {
                 this._setView(null);
                 this._ensureCountries();
             }
-        });
+        }, this);
 
         this._rebuildList();
     }
@@ -768,15 +770,44 @@ class NordVpnToggle extends QuickMenuToggle {
         this._idleIds.add(id);
     }
 
-    _onDestroy() {
+    destroy() {
+        this._cleanUp();
+        super.destroy();
+    }
+
+    _cleanUp() {
+        if (this._destroyed)
+            return;
         this._destroyed = true;
+
+        // Running commands keep going; only stop waiting for them.
         this._cancellable.cancel();
-        if (this._refreshId)
+
+        if (this._refreshId) {
             GLib.Source.remove(this._refreshId);
-        this._refreshId = 0;
+            this._refreshId = 0;
+        }
         for (const id of this._idleIds)
             GLib.Source.remove(id);
         this._idleIds.clear();
+
+        Gio.NetworkMonitor.get_default().disconnectObject(this);
+        Main.panel.statusArea.quickSettings.menu.disconnectObject(this);
+        this.menu.disconnectObject(this);
+
+        // GNOME Shell keeps a toggle's menu in the Quick Settings overlay,
+        // outside the toggle, and does not destroy it with the toggle:
+        // without this, every disable() (each screen lock) leaked a menu.
+        this._listSection.destroy();
+        this._listSection = null;
+        this._scroll.destroy();
+        this._scroll = null;
+        this._recentSection.destroy();
+        this._recentSection = null;
+        this._searchEntry.destroy();
+        this._searchEntry = null;
+        this._guiItem = null;
+        this.menu.destroy();
     }
 });
 
