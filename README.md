@@ -50,6 +50,8 @@ cd gnome-nordvpn-toggle
 The script installs the extension in `~/.local/share/gnome-shell/extensions` and enables it. On Wayland,
 log out and back in for it to appear. `./install.sh --pack` builds the zip for extensions.gnome.org;
 GitHub releases attach the same zip as `nordvpn-toggle.zip`, which `get.sh` downloads.
+The extensions.gnome.org listing icon is `docs/icon.png` (512 px, drawn from `docs/icon.svg`) and the listing
+screenshot is `docs/screenshot.png`; neither is part of the zip, both are uploaded on the extension's page.
 
 ### Before the first use
 

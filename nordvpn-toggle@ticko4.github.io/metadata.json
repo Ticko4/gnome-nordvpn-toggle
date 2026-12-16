@@ -1,7 +1,7 @@
 {
   "uuid": "nordvpn-toggle@ticko4.github.io",
   "name": "NordVPN Toggle",
-  "description": "NordVPN toggle for the Quick Settings menu.\n\nClick it to connect or disconnect. Its menu lists your recent locations and every country and city, with a search field, plus a shortcut to the NordVPN app for everything else. It follows the real VPN state, including changes made from the terminal or the NordVPN app.\n\nRequires the NordVPN app for Linux (the nordvpn command). Based on NordVPN Quick Toggle by Wedaxi. Not affiliated with NordVPN.",
+  "description": "NordVPN in the Quick Settings menu.\n\nClick the toggle to connect or disconnect; it reconnects to the last location you used. Its menu lists your recent locations and every country and city NordVPN offers, with a search field, plus a shortcut to the NordVPN app for everything else (login, kill switch, Meshnet, settings).\n\nThe toggle follows the real VPN state, including connections made from the terminal or the NordVPN app, and says what is wrong when NordVPN can't be used (not logged in, no permission, service not running). While NordVPN is the only VPN, GNOME's own VPN toggle and top bar icon for its connection are hidden, so Quick Settings doesn't jump when you connect.\n\nAvailable in 41 languages.\n\nRequires the NordVPN app for Linux (the nordvpn command), with your user in the nordvpn group. Based on NordVPN Quick Toggle by Wedaxi. Not affiliated with NordVPN.",
   "shell-version": [
     "51"
   ],
